@@ -26,7 +26,9 @@ def make_folder_structer(output_folder: Path, delete_files: bool = True):
     os.makedirs(output_folder, exist_ok=True)
     os.makedirs(labels_path, exist_ok=True)
     os.makedirs(os.path.join(output_folder, "images"), exist_ok=True)
-def load_label_mapping()-> dict[str,list[dict[str,str]]]:
+
+
+def load_ai_labels()-> dict[str,list[dict[str,str]]]:
     """Loads the Diagnocat label mapping from a TSV file.
 
 
@@ -48,10 +50,30 @@ def load_label_mapping()-> dict[str,list[dict[str,str]]]:
             })
     return mapping
 
+def load_labels()-> dict[str,list[dict[str,str]]]:
+    """Loads the  label mapping from a TSV file.
 
+
+        Returns:
+            dict[str, list[dict[str, str]]]: Mapping from label name to a
+            list of dicts with "code", "label_category", and "option" keys.
+        """
+    csv_path = Path("options.csv")
+    mapping: dict[str, list[dict[str, str]]] = {}
+    with open(csv_path, newline="", encoding="utf-8-sig") as f:
+        reader = csv.DictReader(f, delimiter="\t")
+        for row in reader:
+            model = (row.get("code") or "").strip()
+
+            mapping.setdefault(model, []).append({
+                "code": model,
+                "label_category": (row.get("label_category") or "").strip(),
+                "option": (row.get("option") or "").strip(),
+            })
+    return mapping
 
 if __name__ == "__main__":
-    dic:dict[str,list[dict[str,str]]] =  load_label_mapping()
+    dic:dict[str,list[dict[str,str]]] =  load_ai_labels()
     for labels in dic.values():
         if labels == None:
             continue
