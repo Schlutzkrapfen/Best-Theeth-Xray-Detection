@@ -22,7 +22,7 @@ def make_folder_structer(output_folder: Path, delete_files: bool = True):
     os.makedirs(labels_path, exist_ok=True)
     os.makedirs(os.path.join(output_folder, "images"), exist_ok=True)
 
-def find_Model(answer: str):
+def find_Model(name: str):
     pass
     #path = AI_FOLDER / answer
 
