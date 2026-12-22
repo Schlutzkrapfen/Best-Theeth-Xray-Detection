@@ -40,8 +40,8 @@ def ai_make_predtioction(ai_path: Path, image_path:Path,  confidence:float=0.3,m
     boxes = results[0].boxes
     if not boxes or len(boxes) == 0:
         raise ValueError(f"No boxes found in image: {image_path}")
-    max_labels = min(max_labels, len(boxes))
-    sorted_idx = boxes.conf.argsort()
+    max_labels = (min(max_labels, len(boxes))+1)
+    sorted_idx = (-boxes.conf).argsort()
     top_k_boxes = boxes[sorted_idx][:max_labels]
     results[0].boxes = top_k_boxes
 
@@ -55,7 +55,7 @@ def ai_make_predtioction(ai_path: Path, image_path:Path,  confidence:float=0.3,m
         y = y1 / img_h * 100
         width = (x2 - x1) / img_w * 100
         height = (y2 - y1) / img_h * 100
-        label_name = model.names[i]
+        label_name = model.names[int(box.cls[0])]
         name, label_cotegory = convert_label_with_mapping(mapping,label_name)
         if name == "":
             print(f"info: {label_name} is not used")

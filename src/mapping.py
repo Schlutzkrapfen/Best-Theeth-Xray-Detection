@@ -8,25 +8,6 @@ LABEL_MAPPING_CSV:Path =  Path("label_mapping.csv")
 OPTION_MAPPING_CSV:Path =Path("options.csv")
 
 
-def make_folder_structer(output_folder: Path, delete_files: bool = True):
-    """Create the output folder structure for results.
-
-    Creates the given output folder (if it doesn't already exist) along
-    with two subfolders inside it: "labels" and "images".
-
-    Args:
-        output_folder (str): Path to the base output folder.
-        """
-    labels_path: str = os.path.join(output_folder, "labels")
-    if delete_files and os.path.isfile(os.path.join(output_folder, "classes.txt")):
-        for images_file in os.listdir(labels_path):
-            os.remove(os.path.join(labels_path, images_file))
-        os.remove(os.path.join(output_folder, "classes.txt"))
-    os.makedirs(output_folder, exist_ok=True)
-    os.makedirs(labels_path, exist_ok=True)
-    os.makedirs(os.path.join(output_folder, "images"), exist_ok=True)
-
-
 def load_ai_labels()-> dict[str,list[dict[str,str]]]:
     """Loads the Diagnocat label mapping from a TSV file.
 

@@ -17,7 +17,8 @@ INPUT_FOLDER:Path =Path("input")
 if __name__ == "__main__":
     dic:dict[str,list[dict[str,str]]] =  load_ai_labels()
     task:list[TaskItem] = []
-    for filename in os.listdir(INPUT_FOLDER):
+    for user_id, filename in  enumerate(os.listdir(INPUT_FOLDER)):
+
         if filename.lower().endswith((".png", ".jpg", ".jpeg")):
             image_path = Path(os.path.join(INPUT_FOLDER, filename))
 
@@ -26,7 +27,7 @@ if __name__ == "__main__":
                 if labels == None:
                     continue
 
-                for entry in labels:
+                for label_id,entry in enumerate(labels):
 
                     model_name = entry["model"]
                     confidence = entry["k_amount"]
@@ -35,9 +36,10 @@ if __name__ == "__main__":
                     model_path = AI_FOLDER / model_name
                     try:
                         inner_json = ai_make_predtioction(model_path,image_path,float(confidence),int(max_labels))
-                        task.append(outer_json(0,image_path,"1212",inner_json))
-
                     except ValueError as e:
                         print(e)
                         continue
+                    task.append(outer_json(user_id,image_path,str(label_id+user_id),inner_json))
+
+
     dump_json(task)
