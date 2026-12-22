@@ -1,12 +1,13 @@
 
 import os
 import csv
+import cv2
 from pathlib import Path
 
 from ultralytics import YOLO
 
 from json_maker import inner_json
-from task_item import InnerAnnotation, TaskItem
+from task_item import InnerAnnotation
 
 AI_FOLDER:Path =Path("Ai_Models")
 def make_folder_structer(output_folder: Path, delete_files: bool = True):
@@ -50,7 +51,7 @@ def load_ai_labels()-> dict[str,list[dict[str,str]]]:
             })
     return mapping
 
-def load_labels()-> dict[str,list[dict[str,str]]]:
+def load_label_mapping()-> dict[str,list[dict[str,str]]]:
     """Loads the  label mapping from a TSV file.
 
 
@@ -84,12 +85,11 @@ if __name__ == "__main__":
 
 
 
-def ai_make_predtioction(ai_path: Path, image_path:Path, label_cotegory: str, name: str,cur_option:int) -> list[InnerAnnotation]:
+def ai_make_predtioction(ai_path: Path, image_path:Path, label_cotegory: str, name: str,cur_option:int,max_labels:int) -> list[InnerAnnotation]:
     """Runs YOLO on a task's image and builds annotations from the top detections.
 
         Args:
             ai_path: Path to the YOLO model weights.
-            task: Task item whose image will be used for prediction.
             label_cotegory: Label category for the annotations.
             name: Annotation name/code.
             cur_option: is the int which option is there for making the id
@@ -104,7 +104,7 @@ def ai_make_predtioction(ai_path: Path, image_path:Path, label_cotegory: str, na
         """
 
     model = YOLO(ai_path)
-    img = .imread(image_path)
+    img = cv2.imread(image_path)
     if img is None:
         raise ValueError(f"Failed to read image: {image_path}")
 
@@ -120,7 +120,7 @@ def ai_make_predtioction(ai_path: Path, image_path:Path, label_cotegory: str, na
     mask = boxes.cls == cap_class_id
     cap_boxes = boxes[mask]
     sorted_idx = (-cap_boxes.conf).argsort()
-    top_k_boxes = cap_boxes[sorted_idx][:2]
+    top_k_boxes = cap_boxes[sorted_idx][:max_labels]
 
     result_item: list[InnerAnnotation] = []
     for i in range(len(top_k_boxes)):
