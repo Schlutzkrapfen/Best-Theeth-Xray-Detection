@@ -41,11 +41,8 @@ def ai_make_predtioction(ai_path: Path, image_path:Path,  confidence:float=0.3,m
     if not boxes or len(boxes) == 0:
         raise ValueError(f"No boxes found in image: {image_path}")
     max_labels = min(max_labels, len(boxes))
-    cap_class_id = 0
-    mask = boxes.cls == cap_class_id
-    cap_boxes = boxes[mask]
-    sorted_idx = (-cap_boxes.conf).argsort()
-    top_k_boxes = cap_boxes[sorted_idx][:max_labels]
+    sorted_idx = boxes.conf.argsort()
+    top_k_boxes = boxes[sorted_idx][:max_labels]
 
     result_item: list[InnerAnnotation] = []
     for i in range(len(top_k_boxes)):
@@ -56,8 +53,11 @@ def ai_make_predtioction(ai_path: Path, image_path:Path,  confidence:float=0.3,m
         y = y1 / img_h * 100
         width = (x2 - x1) / img_w * 100
         height = (y2 - y1) / img_h * 100
-        label_name = boxes.names[i]
+        label_name = model.names[i]
         name, label_cotegory = convert_label_with_mapping(mapping,label_name)
+        if name == "":
+            print(f"info: {label_name} is not used")
+            continue
         #TODO: find a better way to make the id
         result_item.append(inner_json(label=name, x=x, y=y, w=width, h=height, sub_index=  i, prozent=str(f"{conf*100}%"),
             label_catorgie=label_cotegory, option="", thoot_id="0000", rle=None))

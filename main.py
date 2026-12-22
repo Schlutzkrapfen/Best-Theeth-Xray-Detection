@@ -5,10 +5,10 @@ from pathlib import Path
 
 import sys
 
-from ai import ai_make_predtioction
-from mapping import load_ai_labels
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "src"))
+from ai import ai_make_predtioction
+from mapping import load_ai_labels
 
 AI_FOLDER:Path =Path("Ai_Models")
 INPUT_FOLDER:Path =Path("input")
@@ -16,7 +16,7 @@ INPUT_FOLDER:Path =Path("input")
 if __name__ == "__main__":
     dic:dict[str,list[dict[str,str]]] =  load_ai_labels()
     for filename in os.listdir(INPUT_FOLDER):
-        if filename.lower().endswith(".png"):
+        if filename.lower().endswith((".png", ".jpg", ".jpeg")):
             image_path = Path(os.path.join(INPUT_FOLDER, filename))
 
             for labels in dic.values():
