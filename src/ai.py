@@ -43,7 +43,9 @@ def ai_make_predtioction(ai_path: Path, image_path:Path,  confidence:float=0.3,m
     max_labels = min(max_labels, len(boxes))
     sorted_idx = boxes.conf.argsort()
     top_k_boxes = boxes[sorted_idx][:max_labels]
+    results[0].boxes = top_k_boxes
 
+    results[0].save(filename="input/output.jpg")
     result_item: list[InnerAnnotation] = []
     for i in range(len(top_k_boxes)):
         box = top_k_boxes[i]
