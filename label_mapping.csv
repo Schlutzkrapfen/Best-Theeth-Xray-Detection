@@ -1,4 +1,4 @@
-diagnocat_label	code	label_category	option
+label	code	label_category	option
 Endodontisch behandelter Zahn	Zement-Rootfilling	Zement/Guttapercha
 Füllung	Metall-Filling	metal	ai:filling.pth
 Künstliche Zahnkrone	Metal-Crown	metal	ai:crown.pth
